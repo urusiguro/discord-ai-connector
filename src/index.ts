@@ -3,6 +3,7 @@ import fs from "fs";
 import path from "path";
 import { Client, GatewayIntentBits, Events, EmbedBuilder } from "discord.js";
 import Anthropic from "@anthropic-ai/sdk";
+import { writeLog } from "./logger";
 
 const PID_FILE = path.join(__dirname, "../bot.pid");
 const SYSTEM_PROMPT = fs.readFileSync(path.join(__dirname, "../src/system-prompt.txt"), "utf-8").trim();
@@ -107,6 +108,16 @@ discord.on(Events.MessageCreate, async (message) => {
     } else {
       await message.reply(body.slice(0, 2000));
     }
+
+    writeLog({
+      server: message.guild?.name ?? "DM",
+      channel: "channel" in message && "name" in message.channel ? (message.channel as { name: string }).name : "unknown",
+      user: message.author.displayName,
+      question: content,
+      answer: body,
+      inputTokens: response.usage.input_tokens,
+      outputTokens: response.usage.output_tokens,
+    });
   } catch (error) {
     console.error(error);
     await message.reply("エラーが発生しました。");
