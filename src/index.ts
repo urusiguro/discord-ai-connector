@@ -1,7 +1,7 @@
 import "dotenv/config";
 import fs from "fs";
 import path from "path";
-import { Client, GatewayIntentBits, Events } from "discord.js";
+import { Client, GatewayIntentBits, Events, EmbedBuilder } from "discord.js";
 import Anthropic from "@anthropic-ai/sdk";
 
 const PID_FILE = path.join(__dirname, "../bot.pid");
@@ -55,11 +55,35 @@ discord.on(Events.MessageCreate, async (message) => {
   await message.channel.sendTyping();
 
   try {
+    const history = await message.channel.messages.fetch({ limit: 11 });
+    const sorted = [...history.values()]
+      .sort((a, b) => a.createdTimestamp - b.createdTimestamp)
+      .slice(0, -1);
+
+    const messages: Anthropic.MessageParam[] = [];
+    for (const msg of sorted) {
+      const text = msg.content.replace(/<@!?\d+>/g, "").trim();
+      if (!text) continue;
+      const role = msg.author.id === discord.user!.id ? "assistant" as const : "user" as const;
+      if (messages.length > 0 && messages[messages.length - 1].role === role) {
+        messages[messages.length - 1].content += "\n" + text;
+      } else {
+        messages.push({ role, content: text });
+      }
+    }
+
+    if (messages.length === 0 || messages[messages.length - 1].role !== "user") {
+      messages.push({ role: "user", content });
+    }
+    if (messages[0]?.role === "assistant") {
+      messages.shift();
+    }
+
     const response = await anthropic.messages.create({
       model: "claude-sonnet-4-6",
       max_tokens: 1024,
       system: SYSTEM_PROMPT,
-      messages: [{ role: "user", content }],
+      messages,
       tools: [
         { type: "web_search_20250305", name: "web_search" },
         { type: "web_fetch_20250910", name: "web_fetch" },
@@ -71,7 +95,18 @@ discord.on(Events.MessageCreate, async (message) => {
       .map((b) => b.text)
       .join("");
 
-    await message.reply(text.slice(0, 2000));
+    const urlPattern = /https?:\/\/[^\s)]+/g;
+    const urls = text.match(urlPattern) || [];
+    const body = text.replace(urlPattern, "").replace(/[→👉]\s*/g, "").trim();
+
+    if (urls.length > 0) {
+      const embed = new EmbedBuilder()
+        .setDescription(urls.map((url) => `[${new URL(url).hostname}](${url})`).join("\n"));
+      const reply = await message.reply({ content: body.slice(0, 2000), embeds: [embed] });
+      await reply.suppressEmbeds(true);
+    } else {
+      await message.reply(body.slice(0, 2000));
+    }
   } catch (error) {
     console.error(error);
     await message.reply("エラーが発生しました。");
