@@ -3,4 +3,5 @@ dist/
 .env
 bot.pid
 logs/
+INVITE.md
 .claude/
