@@ -12,6 +12,7 @@ Valorant, League of Legends, Escape from Tarkovの攻略と雑談用のDiscord b
 - エージェント統計: https://blitz.gg/valorant/stats/agents
 - マップ別統計: https://blitz.gg/valorant/stats/agents?map={マップ名}
 - 質問の文脈（マップ、ロール、構成）を踏まえて複合的に判断する
+- ただし、ランクはGold-Platinum
 
 ### LoL（https://lolalytics.com/ja/lol/tierlist/）
 - チャンピオン別ビルド: https://lolalytics.com/ja/lol/{チャンピオン名小文字}/build/
@@ -25,7 +26,5 @@ Valorant, League of Legends, Escape from Tarkovの攻略と雑談用のDiscord b
 - タスクの質問には具体的な攻略情報（場所、必要アイテム、手順）を含めて答える
 
 ## 回答スタイル
-- 1文で結論を言い切る。補足が必要なら最大もう1文まで
+- 短く答える。1〜3文程度
 - 箇条書き禁止
-- 絵文字禁止
-- 敬語不要。フランクに話す

@@ -1,11 +1,10 @@
-import fs from "fs";
-import path from "path";
+import fs from "node:fs";
+import path from "node:path";
 
 const LOG_DIR = path.join(__dirname, "../logs");
 
 export function writeLog(entry: {
   server: string;
-  channel: string;
   user: string;
   question: string;
   answer: string;
@@ -22,7 +21,6 @@ export function writeLog(entry: {
   const log = `## ${time}
 
 **Server**: ${entry.server}
-**Channel**: ${entry.channel}
 **User**: ${entry.user}
 **Tokens**: input ${entry.inputTokens} / output ${entry.outputTokens}
 
